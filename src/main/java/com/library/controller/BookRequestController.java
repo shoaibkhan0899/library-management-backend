@@ -66,7 +66,7 @@ public class BookRequestController {
 
     @PostMapping("/admin/book-requests/{requestId}/reject")
     public ResponseEntity<BookRequestResponse> rejectRequest(@PathVariable Long requestId) {
-        return ResponseEntity.ok(toResponse(bookRequestService.rejectRequest(requestId)));
+        return ResponseEntity.ok(bookRequestService.rejectRequest(requestId));
     }
 
     private BookRequestResponse toResponse(BookRequest request) {

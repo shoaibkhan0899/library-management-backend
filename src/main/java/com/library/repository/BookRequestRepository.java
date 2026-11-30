@@ -20,6 +20,7 @@ public interface BookRequestRepository extends JpaRepository<BookRequest, Long> 
     @EntityGraph(attributePaths = {"user", "book"})
     List<BookRequest> findAllByUser_IdOrderByRequestedAtDesc(Long userId);
 
+    @EntityGraph(attributePaths = {"user", "book"})
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select request from BookRequest request where request.id = :id")
     Optional<BookRequest> findByIdForUpdate(@Param("id") Long id);

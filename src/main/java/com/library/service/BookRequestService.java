@@ -124,7 +124,8 @@ User user = userRepository.findById(request.getUser().getId())
     }
 
     @Transactional
-    public BookRequest rejectRequest(Long requestId) {
+    public com.library.dto.BookRequestResponse rejectRequest(Long requestId) {
+        // Load request with user and book eagerly (EntityGraph defined in repository)
         BookRequest request = bookRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() ->
                         new EntityNotFoundException("Book request not found with ID: " + requestId));
@@ -132,7 +133,21 @@ User user = userRepository.findById(request.getUser().getId())
             throw new IllegalStateException("Only pending requests can be rejected");
         }
 
+        // Update status
         request.setStatus(BookRequestStatus.REJECTED);
-        return bookRequestRepository.save(request);
+        BookRequest saved = bookRequestRepository.save(request);
+
+        // Build response while session is still open
+        return new com.library.dto.BookRequestResponse(
+                saved.getId(),
+                saved.getUser().getId(),
+                saved.getUser().getName(),
+                saved.getUser().getEmail(),
+                saved.getBook().getId(),
+                saved.getBook().getTitle(),
+                saved.getQuantity(),
+                saved.getRequestedAt(),
+                saved.getStatus()
+        );
     }
 }

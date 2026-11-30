@@ -41,8 +41,7 @@ public class BookIssueController {
 
     @PostMapping("/admin/book-issues/{issueId}/return")
     public ResponseEntity<BookIssueResponse> returnBook(@PathVariable Long issueId) {
-        return ResponseEntity.ok(toResponse(bookIssueService.returnBook(issueId)));
-    }
+        return ResponseEntity.ok(bookIssueService.returnBook(issueId));    }
 
     @GetMapping("/admin/book-issues")
     public ResponseEntity<List<BookIssueResponse>> getAllIssues() {

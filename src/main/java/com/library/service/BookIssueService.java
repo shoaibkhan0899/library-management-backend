@@ -70,7 +70,7 @@ public class BookIssueService {
     }
 
     @Transactional
-    public BookIssue returnBook(Long issueId) {
+    public com.library.dto.BookIssueResponse returnBook(Long issueId) {
         BookIssue bookIssue = bookIssueRepository.findById(issueId)
                 .orElseThrow(() ->
                         new EntityNotFoundException("Book issue not found with ID: " + issueId));
@@ -79,15 +79,33 @@ public class BookIssueService {
             throw new IllegalStateException("This book issue has already been returned");
         }
 
+        // Update return info
         bookIssue.setReturnDate(LocalDate.now());
         bookIssue.setStatus(IssueStatus.RETURNED);
 
+        // Increase book quantity
         Book book = bookIssue.getBook();
         int availableQuantity = book.getQuantity() == null ? 0 : book.getQuantity();
         book.setQuantity(availableQuantity + bookIssue.getQuantity());
         bookRepository.save(book);
 
-        return bookIssueRepository.save(bookIssue);
+        // Persist changes
+        BookIssue saved = bookIssueRepository.save(bookIssue);
+
+        // Build response while the session is still open (lazy fields will be fetched now)
+        return new com.library.dto.BookIssueResponse(
+                saved.getId(),
+                saved.getUser().getId(),
+                saved.getUser().getName(),
+                saved.getUser().getEmail(),
+                saved.getBook().getId(),
+                saved.getBook().getTitle(),
+                saved.getQuantity(),
+                saved.getIssueDate(),
+                saved.getDueDate(),
+                saved.getReturnDate(),
+                saved.getStatus()
+        );
     }
 
     @Transactional(readOnly = true)
